@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Sentiment Analyzer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:linear-gradient(135deg,#667eea,#764ba2);
+transition:0.4s;
+}
+
+.dark{
+background:#121212;
+color:white;
+}
+
+.container{
+background:white;
+padding:40px;
+border-radius:12px;
+width:450px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.dark .container{
+background:#1e1e1e;
+}
+
+textarea{
+width:100%;
+height:100px;
+padding:10px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#667eea;
+color:white;
+}
+
+button:hover{
+background:#5563d6;
+}
+
+.emoji{
+font-size:60px;
+}
+
+.toggle{
+position:absolute;
+top:20px;
+right:20px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="toggle">
+<button onclick="toggleMode()">🌙 / ☀</button>
+</div>
+
+<div class="container">
+
+<h2>🤖 AI Sentiment Analyzer</h2>
+
+<form method="post">
+{% csrf_token %}
+
+<textarea id="textInput" name="text" placeholder="Enter text..."></textarea>
+
+<br>
+
+<button type="button" onclick="startVoice()">🎙 Voice</button>
+<button type="submit">Analyze</button>
+
+</form>
+
+{% if result %}
+
+<h3>Sentiment: {{ result }}</h3>
+
+<p>Confidence: {{ score|floatformat:2 }}</p>
+
+<div class="emoji">{{ emoji }}</div>
+
+<canvas id="sentimentChart"></canvas>
+
+<script>
+
+var score = {{ score }};
+var negative = 1-score;
+
+new Chart(document.getElementById("sentimentChart"),{
+type:"bar",
+data:{
+labels:["Positive","Negative"],
+datasets:[{
+label:"Sentiment Score",
+data:[score,negative]
+}]
+}
+});
+
+</script>
+
+{% endif %}
+
+</div>
+
+<script>
+
+function toggleMode(){
+document.body.classList.toggle("dark");
+}
+
+function startVoice(){
+
+var recognition = new webkitSpeechRecognition();
+
+recognition.onresult=function(event){
+
+document.getElementById("textInput").value =
+event.results[0][0].transcript;
+
+}
+
+recognition.start();
+
+}
+
+</script>
+
+</body>
+</html>
